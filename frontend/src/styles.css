@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* La variante dark: se activa con data-theme="dark" en <html> */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* =====================================================================
+   Paleta light (por defecto): grafito y cian
+   Cada --color-* genera utilidades: background, text-txt-primary, border-border, etc.
+   Los valores en oklch equivalen a los hex indicados en cada línea.
+   ===================================================================== */
+@theme {
+  /* Marca */
+  --color-primary: oklch(0.278 0.03 257); /* grafito #1F2937: botón primario */
+  --color-secondary: oklch(0.52 0.094 223); /* cian profundo #0E7490: enlaces, botón secundario, progreso, foco */
+  --color-accent: oklch(0.797 0.134 212); /* cian brillante #22D3EE: solo sobre grafito, nunca con texto blanco */
+
+  /* Texto sobre colores de marca */
+  --color-on-primary: oklch(1 0 0); /* blanco sobre grafito: 14.7:1 */
+  --color-on-secondary: oklch(1 0 0); /* blanco sobre cian profundo: 5.4:1 */
+  --color-on-accent: oklch(0.302 0.054 230); /* #083344 sobre cian brillante: 7.4:1 */
+
+  /* Fondos */
+  --color-background: oklch(0.98 0.005 78); /* marfil #FAF8F5 */
+  --color-surface: oklch(1 0 0); /* blanco #FFFFFF: tarjetas, formularios, modales */
+  --color-surface-hover: oklch(0.967 0.003 0); /* gris claro #F3F4F6 */
+
+  /* Texto */
+  --color-txt-primary: oklch(0.278 0.03 257); /* grafito #1F2937 */
+  --color-foreground-secondary: oklch(0.446 0.026 257); /* gris pizarra #4B5563 */
+  --color-foreground-muted: oklch(0.526 0.024 262); /* #636B79: 4.9:1 como mínimo sobre los fondos light */
+
+  /* Bordes */
+  --color-border: oklch(0.928 0.006 265); /* #E5E7EB */
+  --color-divider: oklch(0.954 0.005 258); /* #EEF0F3 */
+
+  /* Estados: texto oscuro de cada familia, 8.9:1 o más sobre los fondos light */
+  --color-success: oklch(0.386 0.107 136); /* #27500A */
+  --color-error: oklch(0.387 0.124 25); /* #791F1F */
+  --color-warning: oklch(0.386 0.084 63); /* #633806 */
+  --color-info: oklch(0.52 0.094 223); /* #0E7490, el mismo cian profundo */
+}
+
+
+:root {
+  color-scheme: light;
+}
+
+/* =====================================================================
+   Paleta dark: fondos grafito, mismos tonos de marca aclarados
+   ===================================================================== */
+@layer base {
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Marca */
+    --color-primary: oklch(0.967 0.003 0); /* botón primario invertido #F3F4F6 */
+    --color-secondary: oklch(0.76 0.1 223); /* cian aclarado #61BFDF: 7.0:1 sobre surface */
+    --color-accent: oklch(0.797 0.134 212); /* cian brillante #22D3EE: 8.1:1 sobre surface */
+
+    /* Texto sobre colores de marca */
+    --color-on-primary: oklch(0.21 0.032 265); /* #111827 */
+    --color-on-secondary: oklch(0.21 0.032 265); /* #111827 sobre cian aclarado: 8.5:1 */
+    --color-on-accent: oklch(0.302 0.054 230); /* #083344 */
+
+    /* Fondos */
+    --color-background: oklch(0.21 0.032 265); /* grafito oscuro #111827 */
+    --color-surface: oklch(0.278 0.03 257); /* grafito #1F2937 */
+    --color-surface-hover: oklch(0.326 0.03 258); /* #2B3544 */
+
+    /* Texto */
+    --color-txt-primary: oklch(0.967 0.003 0); /* #F3F4F6 */
+    --color-foreground-secondary: oklch(0.872 0.009 258); /* #D1D5DB */
+    --color-foreground-muted: oklch(0.714 0.019 261); /* gris claro #9CA3AF: 4.9:1 como mínimo */
+
+    /* Bordes */
+    --color-border: oklch(0.373 0.031 260); /* #374151 */
+    --color-divider: oklch(0.318 0.026 258); /* #2A3340 */
+
+    /* Estados: versiones aclaradas, 4.7:1 o más sobre los fondos dark */
+    --color-success: oklch(0.78 0.13 136); /* #91CA75 */
+    --color-error: oklch(0.72 0.15 25); /* #F47B74 */
+    --color-warning: oklch(0.8 0.12 63); /* #F4AC68 */
+    --color-info: oklch(0.76 0.1 223); /* #61BFDF */
+  }
+
+  body {
+    @apply bg-background text-txt-primary antialiased;
+  }
+
+  /* Anillo de foco visible al navegar con teclado (cian profundo) */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-secondary;
+  }
+}
