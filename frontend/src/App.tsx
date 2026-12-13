@@ -1,27 +1,36 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { GuestRoute } from './components/auth/GuestRoute';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { AppLayout } from './components/layout/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
+import { HistorialPage } from './pages/HistorialPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
-export const App = () => {
-  return (
-    <BrowserRouter>
-      <Routes>
-        {/* Solo para usuarios sin sesión */}
-        <Route element={<GuestRoute />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-        </Route>
+// Se crea una sola vez, fuera del componente, para que no se rehaga en cada render
+const router = createBrowserRouter([
+  {
+    // Solo para usuarios sin sesión
+    Component: GuestRoute,
+    children: [
+      { path: '/login', Component: LoginPage },
+      { path: '/register', Component: RegisterPage },
+    ],
+  },
+  {
+    // Requieren sesión
+    Component: ProtectedRoute,
+    children: [
+      {
+        Component: AppLayout,
+        children: [
+          { path: '/dashboard', Component: DashboardPage },
+          { path: '/historial', Component: HistorialPage },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <Navigate to="/dashboard" replace /> },
+]);
 
-        {/* Requieren sesión */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-        </Route>
-
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </BrowserRouter>
-  );
-};
+export const App = () => <RouterProvider router={router} />;
