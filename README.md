@@ -21,7 +21,7 @@ Navegador ──► Express (:3000) ──┬── /api/*   → API y autentica
 ```
 
 - Express sirve `frontend/dist` solo si existe. Si no existe, sirve únicamente la API.
-- Las rutas de React (`/login`, `/register`, `/dashboard`) siempre reciben `index.html`, y React Router muestra la página que corresponde.
+- Las rutas de React (`/login`, `/register`, `/dashboard`, `/historial`) siempre reciben `index.html`, y React Router muestra la página que corresponde.
 - Una ruta `/api` que no existe responde un 404 en JSON, nunca el HTML del frontend.
 - Como la página y la API salen del mismo origen, las cookies de sesión funcionan sin configurar CORS.
 
@@ -49,6 +49,27 @@ npm run dev                   # abre la URL que muestra Vite (normalmente http:/
 ```
 
 Al arrancar, el backend crea los roles del sistema si no existen (`coordinador_practica`, `profesor_practica`, `jefatura_carrera`).
+
+### Datos de prueba
+
+```bash
+cd backend
+npm run seed                  # en producción, después de compilar: node dist/seed.js
+```
+
+Crea carreras (ICInf, IECI), Práctica 1 y 2, los semestres 2025-2, 2026-1 y 2026-2 (activo), 12 estudiantes, sus inscripciones con profesores guía, y consultas, reuniones y acuerdos. Se puede ejecutar más de una vez sin duplicar datos.
+
+Todos los usuarios tienen la contraseña `Prototipo2026`:
+
+| Correo | Rol | Qué ve en el historial |
+|---|---|---|
+| `coordinacion@ubiobio.cl` | Coordinador/a de práctica | Todo |
+| `jefatura@ubiobio.cl` | Jefatura de carrera | Todo, solo lectura |
+| `andrea.contreras@ubiobio.cl` | Profesor/a de práctica | Solo los estudiantes que guía |
+| `marcelo.rivas@ubiobio.cl` | Profesor/a de práctica | Solo los estudiantes que guía |
+| `paula.sepulveda@ubiobio.cl` | Profesor/a de práctica | Solo los estudiantes que guía |
+
+Un profesor que se registra desde la página de registro no guía a ningún estudiante, así que su historial aparece vacío.
 
 ---
 
