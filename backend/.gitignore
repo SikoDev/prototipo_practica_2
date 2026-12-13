@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env
+
+# Cliente generado por Prisma (se recrea con `npx prisma generate`)
+/src/generated/prisma
