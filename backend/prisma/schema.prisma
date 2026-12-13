@@ -1,0 +1,247 @@
+// Esquema de Prisma construido a partir de modelos/MER y modelos/MR.
+// Los modelos usan PascalCase y se mapean (@@map) a las tablas en snake_case del MR.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =====================================================================
+// Enums
+// =====================================================================
+
+enum EstadoInscripcion {
+  activa
+  cerrada
+
+  @@map("estado_inscripcion")
+}
+
+enum ResponsableAcuerdo {
+  estudiante
+  profesor
+
+  @@map("responsable_acuerdo")
+}
+
+enum EstadoAcuerdo {
+  pendiente
+  cumplido
+  vencido
+
+  @@map("estado_acuerdo")
+}
+
+enum TipoReunion {
+  individual
+  grupal
+
+  @@map("tipo_reunion")
+}
+
+enum MedioAtencion {
+  presencial
+  videollamada
+  correo_electronico
+  otro
+
+  @@map("medio_atencion")
+}
+
+// =====================================================================
+// Usuarios y roles
+// =====================================================================
+
+// 1. rol
+model Rol {
+  id_rol      Int     @id @default(autoincrement())
+  nombre      String  @unique
+  descripcion String?
+
+  usuarios Usuario[] // posee
+
+  @@map("rol")
+}
+
+// 2. usuario
+model Usuario {
+  id_usuario           Int      @id @default(autoincrement())
+  rut                  String   @unique
+  nombres              String
+  apellido_paterno     String
+  apellido_materno     String?
+  correo_institucional String   @unique
+  password_hash        String
+  activo               Boolean  @default(true)
+  fecha_creacion       DateTime @default(now())
+  id_rol               Int
+
+  rol       Rol        @relation(fields: [id_rol], references: [id_rol]) // posee
+  consultas Consulta[] // atiende
+  reuniones Reunion[] // registra
+  guias     Guia[] // guia
+
+  @@map("usuario")
+}
+
+// =====================================================================
+// Catálogos académicos
+// =====================================================================
+
+// 3. carrera
+model Carrera {
+  id_carrera Int    @id @default(autoincrement())
+  codigo     String @unique
+  nombre     String
+
+  estudiantes Estudiante[] // matricula
+
+  @@map("carrera")
+}
+
+// 4. periodo_academico
+model PeriodoAcademico {
+  id_periodo_academico Int     @id @default(autoincrement())
+  codigo               String  @unique
+  anio                 Int
+  semestre             Int
+  es_activo            Boolean @default(false)
+
+  inscripciones InscripcionPractica[] // contiene
+
+  @@map("periodo_academico")
+}
+
+// 5. asignatura_practica
+model AsignaturaPractica {
+  id_asignatura_practica Int    @id @default(autoincrement())
+  nombre                 String
+  numero_practica        Int    @unique
+
+  inscripciones InscripcionPractica[] // corresponde_a
+
+  @@map("asignatura_practica")
+}
+
+// =====================================================================
+// Estudiantes e inscripciones
+// =====================================================================
+
+// 6. estudiante
+model Estudiante {
+  id_estudiante        Int     @id @default(autoincrement())
+  rut                  String  @unique
+  nombres              String
+  apellido_paterno     String
+  apellido_materno     String?
+  correo_institucional String  @unique
+  id_carrera           Int
+
+  carrera       Carrera               @relation(fields: [id_carrera], references: [id_carrera]) // matricula
+  inscripciones InscripcionPractica[] // realiza
+
+  @@map("estudiante")
+}
+
+// 7. inscripcion_practica
+model InscripcionPractica {
+  id_inscripcion_practica Int               @id @default(autoincrement())
+  fecha_inscripcion       DateTime          @default(now()) @db.Date
+  estado                  EstadoInscripcion @default(activa)
+  id_estudiante           Int
+  id_periodo_academico    Int
+  id_asignatura_practica  Int
+
+  estudiante          Estudiante         @relation(fields: [id_estudiante], references: [id_estudiante]) // realiza
+  periodo_academico   PeriodoAcademico   @relation(fields: [id_periodo_academico], references: [id_periodo_academico]) // contiene
+  asignatura_practica AsignaturaPractica @relation(fields: [id_asignatura_practica], references: [id_asignatura_practica]) // corresponde_a
+  consultas           Consulta[] // origina
+  guias               Guia[] // guia
+  participaciones     ParticipaEn[] // participa_en
+
+  @@map("inscripcion_practica")
+}
+
+// =====================================================================
+// Seguimiento: consultas, reuniones y acuerdos
+// =====================================================================
+
+// 8. consulta
+model Consulta {
+  id_consulta             Int           @id @default(autoincrement())
+  fecha_hora              DateTime
+  medio_atencion          MedioAtencion
+  categoria               String
+  descripcion             String
+  respuesta               String?
+  id_inscripcion_practica Int
+  id_usuario              Int
+
+  inscripcion_practica InscripcionPractica @relation(fields: [id_inscripcion_practica], references: [id_inscripcion_practica]) // origina
+  usuario              Usuario             @relation(fields: [id_usuario], references: [id_usuario]) // atiende
+
+  @@map("consulta")
+}
+
+// 9. reunion
+model Reunion {
+  id_reunion       Int         @id @default(autoincrement())
+  fecha_hora       DateTime
+  duracion_minutos Int?
+  tipo             TipoReunion
+  minuta           String?
+  id_usuario       Int
+
+  usuario         Usuario       @relation(fields: [id_usuario], references: [id_usuario]) // registra
+  acuerdos        Acuerdo[] // genera
+  participaciones ParticipaEn[] // participa_en
+
+  @@map("reunion")
+}
+
+// 10. acuerdo
+model Acuerdo {
+  id_acuerdo   Int                @id @default(autoincrement())
+  descripcion  String
+  responsable  ResponsableAcuerdo
+  fecha_limite DateTime?          @db.Date
+  estado       EstadoAcuerdo      @default(pendiente)
+  id_reunion   Int
+
+  reunion Reunion @relation(fields: [id_reunion], references: [id_reunion]) // genera
+
+  @@map("acuerdo")
+}
+
+// =====================================================================
+// Tablas intermedias (relaciones N:M)
+// =====================================================================
+
+// 11. guia: usuario (0,n) — (1,n) inscripcion_practica
+model Guia {
+  id_usuario              Int
+  id_inscripcion_practica Int
+
+  usuario              Usuario             @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+  inscripcion_practica InscripcionPractica @relation(fields: [id_inscripcion_practica], references: [id_inscripcion_practica], onDelete: Cascade)
+
+  @@id([id_usuario, id_inscripcion_practica])
+  @@map("guia")
+}
+
+// 12. participa_en: inscripcion_practica (0,n) — (1,n) reunion
+model ParticipaEn {
+  id_inscripcion_practica Int
+  id_reunion              Int
+
+  inscripcion_practica InscripcionPractica @relation(fields: [id_inscripcion_practica], references: [id_inscripcion_practica], onDelete: Cascade)
+  reunion              Reunion             @relation(fields: [id_reunion], references: [id_reunion], onDelete: Cascade)
+
+  @@id([id_inscripcion_practica, id_reunion])
+  @@map("participa_en")
+}
