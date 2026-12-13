@@ -1,0 +1,14 @@
+Modelo relacional
+
+1. rol(id_rol, nombre (UNIQUE), descripcion (NULLABLE))
+2. usuario(id_usuario, rut (UNIQUE), nombres, apellido_paterno, apellido_materno (NULLABLE), correo_institucional (UNIQUE), password_hash, activo, fecha_creacion, id_rol → rol)
+3. carrera(id_carrera, codigo (UNIQUE), nombre)
+4. periodo_academico(id_periodo_academico, codigo (UNIQUE), anio, semestre, es_activo)
+5. asignatura_practica(id_asignatura_practica, nombre, numero_practica (UNIQUE))
+6. estudiante(id_estudiante, rut (UNIQUE), nombres, apellido_paterno, apellido_materno (NULLABLE), correo_institucional (UNIQUE), id_carrera → carrera)
+7. inscripcion_practica(id_inscripcion_practica, fecha_inscripcion, estado, id_estudiante → estudiante, id_periodo_academico → periodo_academico, id_asignatura_practica → asignatura_practica)
+8. consulta(id_consulta, fecha_hora, medio_atencion, categoria, descripcion, respuesta (NULLABLE), id_inscripcion_practica → inscripcion_practica, id_usuario → usuario)
+9. reunion(id_reunion, fecha_hora, duracion_minutos (NULLABLE), tipo, minuta (NULLABLE), id_usuario → usuario)
+10. acuerdo(id_acuerdo, descripcion, responsable, fecha_limite (NULLABLE), estado, id_reunion → reunion)
+11. guia(id_usuario → usuario, id_inscripcion_practica → inscripcion_practica)
+12. participa_en(id_inscripcion_practica → inscripcion_practica, id_reunion → reunion)

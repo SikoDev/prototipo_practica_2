@@ -1,0 +1,69 @@
+Modelo Entidad Relacion - Entidades y propiedades
+
+1) rol
+- id_rol (PK)
+- nombre
+- descripcion
+
+2) usuario
+- id_usuario (PK)
+- rut
+- nombres
+- apellido_paterno
+- apellido_materno
+- correo_institucional
+- password_hash
+- activo
+- fecha_creacion
+
+3) carrera
+- id_carrera (PK)
+- codigo
+- nombre
+
+4) periodo_academico
+- id_periodo_academico (PK)
+- codigo
+- anio
+- semestre
+- es_activo
+
+5) asignatura_practica
+- id_asignatura_practica (PK)
+- nombre
+- numero_practica
+
+6) estudiante
+- id_estudiante (PK)
+- rut
+- nombres
+- apellido_paterno
+- apellido_materno
+- correo_institucional
+
+7) inscripcion_practica
+- id_inscripcion_practica (PK)
+- fecha_inscripcion
+- estado
+
+8) consulta
+- id_consulta (PK)
+- fecha_hora
+- medio_atencion
+- categoria
+- descripcion
+- respuesta
+
+9) reunion
+- id_reunion (PK)
+- fecha_hora
+- duracion_minutos
+- tipo
+- minuta
+
+10) acuerdo
+- id_acuerdo (PK)
+- descripcion
+- responsable
+- fecha_limite
+- estado

@@ -1,0 +1,13 @@
+Modelo Entidad Relacion - Relaciones
+
+usuario(1,1)-<posee>-(0,n)rol
+carrera(0,n)-<matricula>-(1,1)estudiante
+estudiante(0,n)-<realiza>-(1,1)inscripcion_practica
+periodo_academico(0,n)-<contiene>-(1,1)inscripcion_practica
+asignatura_practica(0,n)-<corresponde_a>-(1,1)inscripcion_practica
+usuario(0,n)-<guia>-(1,n)inscripcion_practica
+inscripcion_practica(0,n)-<origina>-(1,1)consulta
+usuario(0,n)-<atiende>-(1,1)consulta
+inscripcion_practica(0,n)-<participa_en>-(1,n)reunion
+usuario(0,n)-<registra>-(1,1)reunion
+reunion(0,n)-<genera>-(1,1)acuerdo
