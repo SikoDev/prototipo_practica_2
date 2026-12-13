@@ -16,7 +16,7 @@ export const SelectField = ({ id, label, hint, children, ...props }: SelectField
       id={id}
       name={id}
       aria-describedby={hint ? `${id}-hint` : undefined}
-      className="rounded-lg border border-border bg-surface px-3 py-2 text-txt-primary"
+      className="rounded-lg border border-border bg-surface px-3 py-2 text-txt-primary accent-secondary caret-secondary transition hover:border-foreground-muted focus:border-secondary disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-foreground-muted"
       {...props}
     >
       {children}
