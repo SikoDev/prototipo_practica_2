@@ -10,4 +10,10 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
   ],
+  server: {
+    // Redirige /api al backend Express: así las cookies de sesión son del mismo origen
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
 })

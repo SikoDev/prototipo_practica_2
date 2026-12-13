@@ -3,8 +3,10 @@
 // Docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
@@ -69,24 +71,87 @@ model Rol {
 }
 
 // 2. usuario
+// También es la tabla de usuarios de Better Auth (ver src/config/auth.ts).
+// El campo se llama `id` porque Better Auth lo exige; la columna sigue siendo id_usuario.
+// La contraseña se guarda en cuenta.password_hash, como lo hace Better Auth.
 model Usuario {
-  id_usuario           Int      @id @default(autoincrement())
+  id                   Int      @id @default(autoincrement()) @map("id_usuario")
   rut                  String   @unique
   nombres              String
   apellido_paterno     String
   apellido_materno     String?
   correo_institucional String   @unique
-  password_hash        String
+  email_verificado     Boolean  @default(false)
+  imagen               String?
   activo               Boolean  @default(true)
   fecha_creacion       DateTime @default(now())
+  fecha_actualizacion  DateTime @default(now()) @updatedAt
   id_rol               Int
 
   rol       Rol        @relation(fields: [id_rol], references: [id_rol]) // posee
   consultas Consulta[] // atiende
   reuniones Reunion[] // registra
   guias     Guia[] // guia
+  sesiones  Sesion[]
+  cuentas   Cuenta[]
 
   @@map("usuario")
+}
+
+// =====================================================================
+// Autenticación (tablas que requiere Better Auth)
+// =====================================================================
+
+// Sesiones activas de cada usuario
+model Sesion {
+  id                  Int      @id @default(autoincrement()) @map("id_sesion")
+  token               String   @unique
+  fecha_expiracion    DateTime
+  direccion_ip        String?
+  agente_usuario      String?
+  id_usuario          Int
+  fecha_creacion      DateTime @default(now())
+  fecha_actualizacion DateTime @default(now()) @updatedAt
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id], onDelete: Cascade)
+
+  @@index([id_usuario])
+  @@map("sesion")
+}
+
+// Métodos de inicio de sesión del usuario (correo y contraseña: id_proveedor = "credential")
+model Cuenta {
+  id                             Int       @id @default(autoincrement()) @map("id_cuenta")
+  id_cuenta_proveedor            String
+  id_proveedor                   String
+  id_usuario                     Int
+  access_token                   String?
+  refresh_token                  String?
+  id_token                       String?
+  fecha_expiracion_access_token  DateTime?
+  fecha_expiracion_refresh_token DateTime?
+  scope                          String?
+  password_hash                  String?
+  fecha_creacion                 DateTime  @default(now())
+  fecha_actualizacion            DateTime  @default(now()) @updatedAt
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id], onDelete: Cascade)
+
+  @@index([id_usuario])
+  @@map("cuenta")
+}
+
+// Tokens temporales (recuperar contraseña, verificar correo, etc.)
+model Verificacion {
+  id                  Int      @id @default(autoincrement()) @map("id_verificacion")
+  identificador       String
+  valor               String
+  fecha_expiracion    DateTime
+  fecha_creacion      DateTime @default(now())
+  fecha_actualizacion DateTime @default(now()) @updatedAt
+
+  @@index([identificador])
+  @@map("verificacion")
 }
 
 // =====================================================================
@@ -183,7 +248,7 @@ model Consulta {
   id_usuario              Int
 
   inscripcion_practica InscripcionPractica @relation(fields: [id_inscripcion_practica], references: [id_inscripcion_practica]) // origina
-  usuario              Usuario             @relation(fields: [id_usuario], references: [id_usuario]) // atiende
+  usuario              Usuario             @relation(fields: [id_usuario], references: [id]) // atiende
 
   @@map("consulta")
 }
@@ -197,7 +262,7 @@ model Reunion {
   minuta           String?
   id_usuario       Int
 
-  usuario         Usuario       @relation(fields: [id_usuario], references: [id_usuario]) // registra
+  usuario         Usuario       @relation(fields: [id_usuario], references: [id]) // registra
   acuerdos        Acuerdo[] // genera
   participaciones ParticipaEn[] // participa_en
 
@@ -227,7 +292,7 @@ model Guia {
   id_usuario              Int
   id_inscripcion_practica Int
 
-  usuario              Usuario             @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+  usuario              Usuario             @relation(fields: [id_usuario], references: [id], onDelete: Cascade)
   inscripcion_practica InscripcionPractica @relation(fields: [id_inscripcion_practica], references: [id_inscripcion_practica], onDelete: Cascade)
 
   @@id([id_usuario, id_inscripcion_practica])
