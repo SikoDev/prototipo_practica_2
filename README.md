@@ -52,12 +52,14 @@ Al arrancar, el backend crea los roles del sistema si no existen (`coordinador_p
 
 ### Datos de prueba
 
+Al arrancar, si la base de datos no tiene inscripciones, el servidor carga los datos de prueba automáticamente (también en producción). Si ya hay datos, no hace nada. Para cargarlos a mano sin reiniciar el servidor:
+
 ```bash
 cd backend
 npm run seed                  # en producción, después de compilar: node dist/seed.js
 ```
 
-Crea carreras (ICInf, IECI), Práctica 1 y 2, los semestres 2025-2, 2026-1 y 2026-2 (activo), 12 estudiantes, sus inscripciones con profesores guía, y consultas, reuniones y acuerdos. Se puede ejecutar más de una vez sin duplicar datos.
+Crea carreras (ICInf, IECI), Práctica 1 y 2, los semestres 2025-2, 2026-1 y 2026-2 (activo), 12 estudiantes, sus inscripciones con profesores guía, y consultas, reuniones y acuerdos. Se puede ejecutar más de una vez sin duplicar datos. Los datos están en `backend/src/config/datos-prueba.ts`.
 
 Todos los usuarios tienen la contraseña `Prototipo2026`:
 

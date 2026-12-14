@@ -1,4 +1,5 @@
 import { app, sirveFrontend } from './app.js';
+import { poblarSiEstaVacia } from './config/datos-prueba.js';
 import { env } from './config/env.js';
 import { prisma } from './config/prisma.js';
 import { asegurarRoles } from './config/roles.js';
@@ -9,6 +10,14 @@ const iniciar = async (): Promise<void> => {
     console.log('✔ Conectado a la base de datos');
 
     await asegurarRoles();
+
+    // Si la base de datos está vacía, carga los datos de prueba. Si falla, el servidor arranca
+    // igual (el login y el registro funcionan) y el próximo arranque lo vuelve a intentar.
+    try {
+      await poblarSiEstaVacia();
+    } catch (error) {
+      console.error('✘ No se pudieron cargar los datos de prueba:', error);
+    }
 
     const server = app.listen(env.PORT, () => {
       console.log(`✔ Servidor escuchando en http://localhost:${env.PORT}`);
