@@ -21,7 +21,7 @@ Navegador ──► Express (:3000) ──┬── /api/*   → API y autentica
 ```
 
 - Express sirve `frontend/dist` solo si existe. Si no existe, sirve únicamente la API.
-- Las rutas de React (`/login`, `/register`, `/dashboard`, `/historial`) siempre reciben `index.html`, y React Router muestra la página que corresponde.
+- Las rutas de React (`/login`, `/register`, `/dashboard`, `/historial`, `/estudiantes`) siempre reciben `index.html`, y React Router muestra la página que corresponde.
 - Una ruta `/api` que no existe responde un 404 en JSON, nunca el HTML del frontend.
 - Como la página y la API salen del mismo origen, las cookies de sesión funcionan sin configurar CORS.
 

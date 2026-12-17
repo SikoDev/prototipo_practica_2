@@ -3,6 +3,7 @@ import { GuestRoute } from './components/auth/GuestRoute';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AppLayout } from './components/layout/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
+import { EstudiantesPage } from './pages/EstudiantesPage';
 import { HistorialPage } from './pages/HistorialPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -26,6 +27,8 @@ const router = createBrowserRouter([
         children: [
           { path: '/dashboard', Component: DashboardPage },
           { path: '/historial', Component: HistorialPage },
+          // :rut? es opcional: sin RUT se muestra solo el buscador
+          { path: '/estudiantes/:rut?', Component: EstudiantesPage },
         ],
       },
     ],

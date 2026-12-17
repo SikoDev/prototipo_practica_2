@@ -22,6 +22,11 @@ const ENLACES: { to: string; texto: string; icono: ReactNode }[] = [
     texto: 'Historial de atenciones',
     icono: <path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4" />,
   },
+  {
+    to: '/estudiantes',
+    texto: 'Buscar estudiante',
+    icono: <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-1a6 6 0 0 1 8-5.7M14 17a3 3 0 1 0 6 0 3 3 0 0 0-6 0M21.5 21.5l-1.9-1.9" />,
+  },
 ];
 
 // Navegación lateral de las páginas con sesión: enlaces, usuario, rol y cierre de sesión

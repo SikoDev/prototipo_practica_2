@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Dato } from '../components/ui/Dato';
 import { useRoles } from '../hooks/useRoles';
 import { useSession } from '../lib/auth-client';
 import { etiquetaRol } from '../lib/roles';
@@ -52,10 +53,3 @@ export const DashboardPage = () => {
     </>
   );
 };
-
-const Dato = ({ termino, valor }: { termino: string; valor: string }) => (
-  <div>
-    <dt className="text-sm text-foreground-muted">{termino}</dt>
-    <dd className="mt-0.5 text-txt-primary">{valor}</dd>
-  </div>
-);
