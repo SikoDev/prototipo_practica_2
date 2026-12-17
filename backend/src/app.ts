@@ -7,6 +7,7 @@ import { env } from './config/env.js';
 import { clientIp } from './middlewares/client-ip.js';
 import { errorHandler, notFound } from './middlewares/errors.js';
 import { spa } from './middlewares/spa.js';
+import { estudiantesRouter } from './modules/estudiantes/estudiantes.routes.js';
 import { historialRouter } from './modules/historial/historial.routes.js';
 import { rolesRouter } from './modules/roles/roles.routes.js';
 
@@ -29,6 +30,7 @@ app.get('/api/health', (_req, res) => {
 });
 app.use('/api/roles', rolesRouter);
 app.use('/api/historial', historialRouter);
+app.use('/api/estudiantes', estudiantesRouter);
 
 // 3. Ruta /api inexistente: 404 en JSON, nunca el index.html del frontend
 app.use('/api', notFound);

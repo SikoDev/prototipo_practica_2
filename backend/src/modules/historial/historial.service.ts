@@ -31,6 +31,7 @@ export type FiltrosHistorial = {
   desde?: string; // YYYY-MM-DD
   hasta?: string; // YYYY-MM-DD
   q?: string; // palabras clave en el contenido
+  id_estudiante?: number; // uso interno (perfil del estudiante): no se lee desde la query string
 };
 
 const texto = (valor: unknown): string | undefined =>
@@ -91,6 +92,9 @@ const whereInscripcion = (
 
   if (alcanceDe(usuario) === 'mis_estudiantes') {
     condiciones.push({ guias: { some: { id_usuario: usuario.id } } });
+  }
+  if (filtros.id_estudiante) {
+    condiciones.push({ id_estudiante: filtros.id_estudiante });
   }
   if (filtros.id_periodo_academico) {
     condiciones.push({ id_periodo_academico: filtros.id_periodo_academico });
@@ -155,7 +159,7 @@ const selectInscripcion = {
   },
 } satisfies Prisma.InscripcionPracticaDefaultArgs;
 
-const selectUsuario = {
+export const selectUsuario = {
   select: { id: true, nombres: true, apellido_paterno: true, rol: { select: { nombre: true } } },
 } satisfies Prisma.UsuarioDefaultArgs;
 
@@ -212,7 +216,7 @@ const aParticipante = ({ estudiante, asignatura_practica, periodo_academico }: I
   periodo: periodo_academico.codigo,
 });
 
-const aPersona = (usuario: UsuarioConDatos): Persona => ({
+export const aPersona = (usuario: UsuarioConDatos): Persona => ({
   id: usuario.id,
   nombre: `${usuario.nombres} ${usuario.apellido_paterno}`,
   rol: usuario.rol.nombre,

@@ -10,6 +10,7 @@
  * seguimiento (inscripciones en adelante) solo se crea si todavía no hay inscripciones.
  * Requiere que los roles existan (asegurarRoles).
  */
+import { formatearRut as rut } from '../lib/rut.js';
 import { auth } from './auth.js';
 import { prisma } from './prisma.js';
 import type { NombreRol } from './roles.js';
@@ -21,22 +22,6 @@ const PASSWORD = 'Prototipo2026';
 // =====================================================================
 // Utilidades
 // =====================================================================
-
-// Dígito verificador del RUT (módulo 11)
-const digitoVerificador = (cuerpo: number): string => {
-  let suma = 0;
-  let multiplicador = 2;
-  for (const digito of String(cuerpo).split('').reverse()) {
-    suma += Number(digito) * multiplicador;
-    multiplicador = multiplicador === 7 ? 2 : multiplicador + 1;
-  }
-  const resto = 11 - (suma % 11);
-  return resto === 11 ? '0' : resto === 10 ? 'K' : String(resto);
-};
-
-// 20123456 -> "20.123.456-7"
-const rut = (cuerpo: number): string =>
-  `${String(cuerpo).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}-${digitoVerificador(cuerpo)}`;
 
 const sumarDias = (fecha: Date, dias: number): Date => {
   const resultado = new Date(fecha);
